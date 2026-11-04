@@ -59,6 +59,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
                 case 0x11:
                 {
                     DM_4340P_motors_parse(&DM4340_01, rx_data);
+                    break;
                 }
                 default:
                     break;
