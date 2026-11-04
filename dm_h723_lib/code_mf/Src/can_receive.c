@@ -58,7 +58,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 
                 case 0x11:
                 {
-                    DM_motors_parse(&DM4340_01, rx_data);
+                    DM_4340P_motors_parse(&DM4340_01, rx_data);
                 }
                 default:
                     break;
@@ -115,7 +115,7 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
  * @param  motor_ptr: 指向对应电机结构体的指针 (例如 &DM4340_01)
  * @param  rx_DM_data: 接收到的 8 字节原始数据
  */
-void DM_motors_parse(struct dm_motor *motor_ptr, const uint8_t rx_DM_data[8])
+void DM_4340P_motors_parse(struct dm_motor *motor_ptr, const uint8_t rx_DM_data[8])
 {
     if (motor_ptr == NULL) return;
 

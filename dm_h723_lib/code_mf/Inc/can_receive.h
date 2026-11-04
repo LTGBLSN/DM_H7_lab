@@ -11,7 +11,7 @@
 #define CAN_CHANNEL_2 2
 #define CAN_CHANNEL_3 3
 
-void DM_motors_parse(struct dm_motor *motor_ptr, const uint8_t rx_DM_data[8]);
+void DM_4340P_motors_parse(struct dm_motor *motor_ptr, const uint8_t rx_DM_data[8]);
 
 
 

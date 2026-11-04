@@ -41,17 +41,16 @@
 #define DM8009P_T_MIN (-54.0f)
 #define DM8009P_T_MAX 54.0f
 
-
-#define DM4310_P_MIN (-3.14159f)    // Radians
-#define DM4310_P_MAX 3.14159f
+#define DM4310_P_MIN (-6.2831f)    // Radians
+#define DM4310_P_MAX 6.2831f
 #define DM4310_V_MIN (-30.0f)    // Rad/s
 #define DM4310_V_MAX 30.0f
 #define DM4310_KP_MIN 0.0f     // N-m/rad
 #define DM4310_KP_MAX 500.0f
 #define DM4310_KD_MIN 0.0f     // N-m/rad/s
 #define DM4310_KD_MAX 5.0f
-#define DM4310_T_MIN (-10.0f)
-#define DM4310_T_MAX 10.0f
+#define DM4310_T_MIN (-7.0f)
+#define DM4310_T_MAX 7.0f
 
 #define DM3507_P_MIN (-12.5f)    // Radians
 #define DM3507_P_MAX 12.5f
