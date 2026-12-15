@@ -10,13 +10,28 @@
 #define DBUS 0
 #define SBUS 1
 
-#define REMOTE_TYPE DBUS//Ò£¿ØÆ÷Ð­ÒéÇÐ»»£¬DBUS»òSBUS
+#define FLY_SKY 0
+#define POKET 1
 
+#define REMOTE_TYPE SBUS//Ò£¿ØÆ÷Ð­ÒéÇÐ»»£¬DBUS»òSBUS
+#define SBUS_RC_TYPE FLY_SKY //sbusÒ£¿ØÆ÷Æ·ÅÆÇÐ»»
+
+
+#if SBUS_RC_TYPE == FLY_SKY
+#define SBUS_CHANNEL_MIN 240.0f
+#define SBUS_CHANNEL_MAX 1807.0f
+#define SBUS_CHANNEL_MID 1024.0f
+#endif
+
+
+#if SBUS_RC_TYPE == POKET
 #define SBUS_CHANNEL_MIN 174.0f
 #define SBUS_CHANNEL_MAX 1811.0f
-#define SBUS_CHANNEL_MID ((SBUS_CHANNEL_MAX + SBUS_CHANNEL_MIN) / 2)
-#define SBUS_CHANNEL_HALF_RANGE ((SBUS_CHANNEL_MAX - SBUS_CHANNEL_MIN) / 2)
+#define SBUS_CHANNEL_MID 993.0f
+#endif
 
+
+#define SBUS_CHANNEL_HALF_RANGE ((SBUS_CHANNEL_MAX - SBUS_CHANNEL_MIN) / 2)
 #define DBUS_CHANNEL_HALF_RANGE 660.0f
 
 
@@ -72,7 +87,7 @@ typedef struct
 } subs_remoter_t;
 extern subs_remoter_t sbus_remoter;
 
-
+void sbus_frame_parse(subs_remoter_t *remoter, uint8_t *buf);
 
 
 #endif
