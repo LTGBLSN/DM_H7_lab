@@ -2,29 +2,42 @@
 // Created by 21481 on 2025/12/15.
 //
 #include <string.h>
-#include "dm_motor.h"
+#include "mit_motor.h"
 #include "can_receive.h"
 #include "main.h"
 #include "fdcan.h"
 
-struct dm_motor DM4340_01 ;
-void dm_motor_init()
+struct mit_motor DM4340_01 ;
+struct mit_motor LZEL05_05 ;
+
+void mit_motor_init()
 {
-    memset(&DM4340_01, 0, sizeof(DM4340_01));//清零
+
 
     //第一个电机
-    DM4340_01.motor_type = DM4340 ;
+    memset(&DM4340_01, 0, sizeof(DM4340_01));//清零
+    DM4340_01.motor_type = DM4340P ;
     DM4340_01.can_id = 0x01 ;
     DM4340_01.can_master_id = 0x11 ;
     DM4340_01.can_channel = CAN_CHANNEL_1 ;
-    DM4340_01.give_tor = 0.4f ;
+    DM4340_01.give_tor = 0.0f ;
+
+    //第二个电机
+    memset(&LZEL05_05, 0, sizeof(LZEL05_05));//清零
+    LZEL05_05.motor_type = LZEL05 ;
+    LZEL05_05.can_id = 0x05 ;
+    LZEL05_05.can_master_id = 0x15 ;
+    LZEL05_05.can_channel = CAN_CHANNEL_1 ;
+    LZEL05_05.give_tor = 0.0f ;
+
+
 
 
 
 }
 
 // 电机模式切换
-void dm_motor_mode_set(uint8_t cmd , uint8_t can_channel , uint8_t can_id)
+void mit_motor_mode_set(uint8_t cmd , uint8_t can_channel , uint8_t can_id)
 {
     uint8_t buf[8] = {0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00};
     switch(cmd)
@@ -116,7 +129,7 @@ void Dm_Can_Send( uint8_t can_channel , uint8_t can_id , uint8_t motor_type , fl
             break;
         }
 
-        case DM4340:
+        case DM4340P:
         {
             LIMIT_MIN_MAX(f_p,  DM4340_P_MIN,  DM4340_P_MAX);
             LIMIT_MIN_MAX(f_v,  DM4340_V_MIN,  DM4340_V_MAX);
@@ -146,6 +159,22 @@ void Dm_Can_Send( uint8_t can_channel , uint8_t can_id , uint8_t motor_type , fl
             t = float_to_uint(f_t,      XIAOMI_T_MIN,  XIAOMI_T_MAX,  12);
             break;
         }
+        case LZEL05:
+        {
+            LIMIT_MIN_MAX(f_p,  LZEL05_P_MIN,  LZEL05_P_MAX);
+            LIMIT_MIN_MAX(f_v,  LZEL05_V_MIN,  LZEL05_V_MAX);
+            LIMIT_MIN_MAX(f_kp, LZEL05_KP_MIN, LZEL05_KP_MAX);
+            LIMIT_MIN_MAX(f_kd, LZEL05_KD_MIN, LZEL05_KD_MAX);
+            LIMIT_MIN_MAX(f_t,  LZEL05_T_MIN,  LZEL05_T_MAX);
+            /* 根据协议，对float参数进行转换 */
+            p = float_to_uint(f_p,      LZEL05_P_MIN,  LZEL05_P_MAX,  16);
+            v = float_to_uint(f_v,      LZEL05_V_MIN,  LZEL05_V_MAX,  12);
+            kp = float_to_uint(f_kp,    LZEL05_KP_MIN, LZEL05_KP_MAX, 12);
+            kd = float_to_uint(f_kd,    LZEL05_KD_MIN, LZEL05_KD_MAX, 12);
+            t = float_to_uint(f_t,      LZEL05_T_MIN,  LZEL05_T_MAX,  12);
+            break;
+        }
+
         default:
         {
             break;

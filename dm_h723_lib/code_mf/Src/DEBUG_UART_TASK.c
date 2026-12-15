@@ -8,14 +8,14 @@
 #include "remote_control.h"
 #include "IMU_DATA_GET.h"
 #include "DJI_motors.h"
-#include "dm_motor.h"
+#include "mit_motor.h"
 #include "GET_RC_TASK.h"
 
 void DEBUG_UART_TASK()
 {
     while (1)
     {
-        usart1_printf("%d,%d,%d,%d \r\n", rcData.rc.ch[4], rcData.rc.ch[5], rcData.rc.ch[2], rcData.rc.ch[3]);
+        usart1_printf("%f,%f \r\n", LZEL05_05.return_speed,LZEL05_05.return_angle);
         // usart1_printf("hello world \r\n");
         osDelay(1);
     }

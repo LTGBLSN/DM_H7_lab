@@ -20,8 +20,9 @@
 #define DM8009P 0x00
 #define DM4310 0x01
 #define DM3507 0x02
-#define DM4340 0x03
+#define DM4340P 0x03
 #define XIAOMI 0x04
+#define LZEL05 0x05
 
 
 
@@ -87,9 +88,21 @@
 #define XIAOMI_T_MIN (-18.0f)
 #define XIAOMI_T_MAX 18.0f
 
-extern struct dm_motor DM4340_01 ;
+#define LZEL05_P_MIN (-12.57f)    // Radians
+#define LZEL05_P_MAX 12.57f
+#define LZEL05_V_MIN (-50.0f)    // Rad/s
+#define LZEL05_V_MAX 50.0f
+#define LZEL05_KP_MIN 0.0f     // N-m/rad
+#define LZEL05_KP_MAX 500.0f
+#define LZEL05_KD_MIN 0.0f     // N-m/rad/s
+#define LZEL05_KD_MAX 5.0f
+#define LZEL05_T_MIN (-6.0f)
+#define LZEL05_T_MAX 6.0f
 
-struct dm_motor{
+extern struct mit_motor DM4340_01 ;
+extern struct mit_motor LZEL05_05 ;
+
+struct mit_motor{
 
     //设置部分
     uint8_t motor_type ;//电机类型，8009还是4310还是3507
@@ -115,8 +128,8 @@ struct dm_motor{
 };
 
 
-void dm_motor_init();
-void dm_motor_mode_set(uint8_t cmd , uint8_t can_channel , uint8_t can_id);
+void mit_motor_init();
+void mit_motor_mode_set(uint8_t cmd , uint8_t can_channel , uint8_t can_id);
 void Dm_Can_Send( uint8_t can_channel , uint8_t can_id , uint8_t motor_type , float give_tor );
 
 static void DMCanTransmit(uint8_t *buf, uint8_t len, uint8_t can_channel, uint8_t motor_id);

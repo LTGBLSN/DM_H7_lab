@@ -5,7 +5,7 @@
 
 #include "main.h"
 #include "DJI_motors.h"
-#include "dm_motor.h"
+#include "mit_motor.h"
 #include "can_receive.h"
 
 //motor data read
@@ -58,9 +58,15 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
 
                 case 0x11:
                 {
-                    DM_4340P_motors_parse(&DM4340_01, rx_data);
+                    mit_motors_parse(&DM4340_01, rx_data ,DM4340P);
                     break;
                 }
+                case 0x15:
+                {
+                    mit_motors_parse(&LZEL05_05, rx_data ,LZEL05);
+                }
+
+
                 default:
                     break;
             }
@@ -116,26 +122,167 @@ void HAL_FDCAN_RxFifo0Callback(FDCAN_HandleTypeDef *hfdcan, uint32_t RxFifo0ITs)
  * @param  motor_ptr: 指向对应电机结构体的指针 (例如 &DM4340_01)
  * @param  rx_DM_data: 接收到的 8 字节原始数据
  */
-void DM_4340P_motors_parse(struct dm_motor *motor_ptr, const uint8_t rx_DM_data[8])
+void mit_motors_parse(struct mit_motor *motor_ptr, const uint8_t rx_DM_data[8] , uint8_t motor_type)
 {
     if (motor_ptr == NULL) return;
 
-    int p_int;
-    int v_int;
-    int t_int;
+    /* 电机类型选择 */
+    /*记2026.12.15：26
+     *赛季的轮腿直到车被拆散也没有位置收敛，一直没有找到问题在哪里，
+     *后来某一天一些莫名其妙的巧合下产生了一个想法是不是这个函数的电机接收映射区间没有对应好各自电机，
+     *猛然回看代码发现把8009P的数据接收到了4340里面
+     *唉
+     *想调好的那台车还没有调好，赛季结束了，大学生涯也快结束了
+     */
+    switch (motor_type) {
 
-    // 1. 解析原始数据
-    motor_ptr->state = (rx_DM_data[0]) >> 4;
-    p_int = (rx_DM_data[1] << 8) | rx_DM_data[2];
-    v_int = (rx_DM_data[3] << 4) | (rx_DM_data[4] >> 4);
-    t_int = ((rx_DM_data[4] & 0xF) << 8) | rx_DM_data[5];
+        case DM8009P:
+        {
+            int p_int;
+            int v_int;
+            int t_int;
 
-    // 2. 转换并仅更新反馈数成员，不触碰其他成员
-    motor_ptr->return_angle = uint_to_float(p_int, DM4340_P_MIN, DM4340_P_MAX, 16);
-    motor_ptr->return_speed = uint_to_float(v_int, DM4340_V_MIN, DM4340_V_MAX, 12);
-    motor_ptr->return_tor   = uint_to_float(t_int, DM4340_T_MIN, DM4340_T_MAX, 12);
-    motor_ptr->Tmos         = (float)(rx_DM_data[6]);
-    motor_ptr->Tcoil        = (float)(rx_DM_data[7]);
+            // 1. 解析原始数据
+            motor_ptr->state = (rx_DM_data[0]) >> 4;
+            p_int = (rx_DM_data[1] << 8) | rx_DM_data[2];
+            v_int = (rx_DM_data[3] << 4) | (rx_DM_data[4] >> 4);
+            t_int = ((rx_DM_data[4] & 0xF) << 8) | rx_DM_data[5];
 
-    // 此时，motor_ptr->target_angle 等其他成员完全不会被改变
+            // 2. 转换并仅更新反馈数成员，不触碰其他成员
+            motor_ptr->return_angle = uint_to_float(p_int, DM8009P_P_MIN, DM8009P_P_MAX, 16);
+            motor_ptr->return_speed = uint_to_float(v_int, DM8009P_V_MIN, DM8009P_V_MAX, 12);
+            motor_ptr->return_tor   = uint_to_float(t_int, DM8009P_T_MIN, DM8009P_T_MAX, 12);
+            motor_ptr->Tmos         = (float)(rx_DM_data[6]);
+            motor_ptr->Tcoil        = (float)(rx_DM_data[7]);
+
+            // 此时，motor_ptr->target_angle 等其他成员完全不会被改变
+            break;
+        }
+
+        case DM4310:
+        {
+            int p_int;
+            int v_int;
+            int t_int;
+
+            // 1. 解析原始数据
+            motor_ptr->state = (rx_DM_data[0]) >> 4;
+            p_int = (rx_DM_data[1] << 8) | rx_DM_data[2];
+            v_int = (rx_DM_data[3] << 4) | (rx_DM_data[4] >> 4);
+            t_int = ((rx_DM_data[4] & 0xF) << 8) | rx_DM_data[5];
+
+            // 2. 转换并仅更新反馈数成员，不触碰其他成员
+            motor_ptr->return_angle = uint_to_float(p_int, DM4310_P_MIN, DM4310_P_MAX, 16);
+            motor_ptr->return_speed = uint_to_float(v_int, DM4310_V_MIN, DM4310_V_MAX, 12);
+            motor_ptr->return_tor   = uint_to_float(t_int, DM4310_T_MIN, DM4310_T_MAX, 12);
+            motor_ptr->Tmos         = (float)(rx_DM_data[6]);
+            motor_ptr->Tcoil        = (float)(rx_DM_data[7]);
+
+            // 此时，motor_ptr->target_angle 等其他成员完全不会被改变
+
+            break;
+        }
+
+        case DM3507:
+        {
+            int p_int;
+            int v_int;
+            int t_int;
+
+            // 1. 解析原始数据
+            motor_ptr->state = (rx_DM_data[0]) >> 4;
+            p_int = (rx_DM_data[1] << 8) | rx_DM_data[2];
+            v_int = (rx_DM_data[3] << 4) | (rx_DM_data[4] >> 4);
+            t_int = ((rx_DM_data[4] & 0xF) << 8) | rx_DM_data[5];
+
+            // 2. 转换并仅更新反馈数成员，不触碰其他成员
+            motor_ptr->return_angle = uint_to_float(p_int, DM3507_P_MIN, DM3507_P_MAX, 16);
+            motor_ptr->return_speed = uint_to_float(v_int, DM3507_V_MIN, DM3507_V_MAX, 12);
+            motor_ptr->return_tor   = uint_to_float(t_int, DM3507_T_MIN, DM3507_T_MAX, 12);
+            motor_ptr->Tmos         = (float)(rx_DM_data[6]);
+            motor_ptr->Tcoil        = (float)(rx_DM_data[7]);
+
+            // 此时，motor_ptr->target_angle 等其他成员完全不会被改变
+
+            break;
+        }
+
+        case DM4340P:
+        {
+            int p_int;
+            int v_int;
+            int t_int;
+
+            // 1. 解析原始数据
+            motor_ptr->state = (rx_DM_data[0]) >> 4;
+            p_int = (rx_DM_data[1] << 8) | rx_DM_data[2];
+            v_int = (rx_DM_data[3] << 4) | (rx_DM_data[4] >> 4);
+            t_int = ((rx_DM_data[4] & 0xF) << 8) | rx_DM_data[5];
+
+            // 2. 转换并仅更新反馈数成员，不触碰其他成员
+            motor_ptr->return_angle = uint_to_float(p_int, DM4340_P_MIN, DM4340_P_MAX, 16);
+            motor_ptr->return_speed = uint_to_float(v_int, DM4340_V_MIN, DM4340_V_MAX, 12);
+            motor_ptr->return_tor   = uint_to_float(t_int, DM4340_T_MIN, DM4340_T_MAX, 12);
+            motor_ptr->Tmos         = (float)(rx_DM_data[6]);
+            motor_ptr->Tcoil        = (float)(rx_DM_data[7]);
+
+            // 此时，motor_ptr->target_angle 等其他成员完全不会被改变
+
+            break;
+        }
+        case XIAOMI:
+        {
+            //未验证
+            int p_int;
+            int v_int;
+            int t_int;
+
+            // 1. 解析原始数据
+            motor_ptr->state = (rx_DM_data[0]) >> 4;
+            p_int = (rx_DM_data[1] << 8) | rx_DM_data[2];
+            v_int = (rx_DM_data[3] << 4) | (rx_DM_data[4] >> 4);
+            t_int = ((rx_DM_data[4] & 0xF) << 8) | rx_DM_data[5];
+
+            // 2. 转换并仅更新反馈数成员，不触碰其他成员
+            motor_ptr->return_angle = uint_to_float(p_int, XIAOMI_P_MIN, XIAOMI_P_MAX, 16);
+            motor_ptr->return_speed = uint_to_float(v_int, XIAOMI_V_MIN, XIAOMI_V_MAX, 12);
+            motor_ptr->return_tor   = uint_to_float(t_int, XIAOMI_T_MIN, XIAOMI_T_MAX, 12);
+            motor_ptr->Tmos         = (float)(rx_DM_data[6]);
+            motor_ptr->Tcoil        = (float)(rx_DM_data[7]);
+
+            // 此时，motor_ptr->target_angle 等其他成员完全不会被改变
+            break;
+        }
+        case LZEL05:
+        {
+            int p_int;
+            int v_int;
+            int t_int;
+
+            // 1. 解析原始数据
+            motor_ptr->state = (rx_DM_data[0]) >> 4;
+            p_int = (rx_DM_data[1] << 8) | rx_DM_data[2];
+            v_int = (rx_DM_data[3] << 4) | (rx_DM_data[4] >> 4);
+            t_int = ((rx_DM_data[4] & 0xF) << 8) | rx_DM_data[5];
+
+            // 2. 转换并仅更新反馈数成员，不触碰其他成员
+            motor_ptr->return_angle = uint_to_float(p_int, LZEL05_P_MIN, LZEL05_P_MAX, 16);
+            motor_ptr->return_speed = uint_to_float(v_int, LZEL05_V_MIN, LZEL05_V_MAX, 12);
+            motor_ptr->return_tor   = uint_to_float(t_int, LZEL05_T_MIN, LZEL05_T_MAX, 12);
+            motor_ptr->Tmos         = (float)(rx_DM_data[6]);
+            motor_ptr->Tcoil        = (float)(rx_DM_data[7]);
+
+            // 此时，motor_ptr->target_angle 等其他成员完全不会被改变
+
+            break;
+        }
+
+        default:
+        {
+            break;
+        }
+
+    }
+
+
 }
