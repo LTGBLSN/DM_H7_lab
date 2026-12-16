@@ -18,12 +18,12 @@
 
 
 #define DM8009P 0x00
-#define DM4310 0x01
-#define DM3507 0x02
+#define DM4310  0x01
+#define DM3507  0x02
 #define DM4340P 0x03
-#define XIAOMI 0x04
-#define LZEL05 0x05
-
+#define XIAOMI  0x04
+#define LZEL05  0x05
+#define DM3510  0x06
 
 
 #define CMD_ENABLE_MODE      0x01
@@ -75,6 +75,17 @@
 #define DM4340_KD_MAX 5.0f
 #define DM4340_T_MIN (-28.0f)
 #define DM4340_T_MAX 28.0f
+
+#define DM3510_P_MIN (-6.283f)    // Radians
+#define DM3510_P_MAX 6.283f
+#define DM3510_V_MIN (-280.0f)    // Rad/s
+#define DM3510_V_MAX 280.0f
+#define DM3510_KP_MIN 0.0f     // N-m/rad
+#define DM3510_KP_MAX 500.0f
+#define DM3510_KD_MIN 0.0f     // N-m/rad/s
+#define DM3510_KD_MAX 5.0f
+#define DM3510_T_MIN (-1.0f)
+#define DM3510_T_MAX 1.0f
 
 
 #define XIAOMI_P_MIN (-12.5f)    // Radians

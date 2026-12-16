@@ -175,6 +175,24 @@ void Dm_Can_Send( uint8_t can_channel , uint8_t can_id , uint8_t motor_type , fl
             break;
         }
 
+        case DM3510:
+        {
+            LIMIT_MIN_MAX(f_p,  DM3510_P_MIN,  DM3510_P_MAX);
+            LIMIT_MIN_MAX(f_v,  DM3510_V_MIN,  DM3510_V_MAX);
+            LIMIT_MIN_MAX(f_kp, DM3510_KP_MIN, DM3510_KP_MAX);
+            LIMIT_MIN_MAX(f_kd, DM3510_KD_MIN, DM3510_KD_MAX);
+            LIMIT_MIN_MAX(f_t,  DM3510_T_MIN,  DM3510_T_MAX);
+            /* 根据协议，对float参数进行转换 */
+            p = float_to_uint(f_p,      DM3510_P_MIN,  DM3510_P_MAX,  16);
+            v = float_to_uint(f_v,      DM3510_V_MIN,  DM3510_V_MAX,  12);
+            kp = float_to_uint(f_kp,    DM3510_KP_MIN, DM3510_KP_MAX, 12);
+            kd = float_to_uint(f_kd,    DM3510_KD_MIN, DM3510_KD_MAX, 12);
+            t = float_to_uint(f_t,      DM3510_T_MIN,  DM3510_T_MAX,  12);
+            break;
+        }
+
+
+
         default:
         {
             break;

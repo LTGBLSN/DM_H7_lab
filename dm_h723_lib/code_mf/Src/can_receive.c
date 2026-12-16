@@ -230,6 +230,32 @@ void mit_motors_parse(struct mit_motor *motor_ptr, const uint8_t rx_DM_data[8] ,
 
             break;
         }
+
+        case DM3510:
+        {
+            int p_int;
+            int v_int;
+            int t_int;
+
+            // 1. 解析原始数据
+            motor_ptr->state = (rx_DM_data[0]) >> 4;
+            p_int = (rx_DM_data[1] << 8) | rx_DM_data[2];
+            v_int = (rx_DM_data[3] << 4) | (rx_DM_data[4] >> 4);
+            t_int = ((rx_DM_data[4] & 0xF) << 8) | rx_DM_data[5];
+
+            // 2. 转换并仅更新反馈数成员，不触碰其他成员
+            motor_ptr->return_angle = uint_to_float(p_int, DM3510_P_MIN, DM3510_P_MAX, 16);
+            motor_ptr->return_speed = uint_to_float(v_int, DM3510_V_MIN, DM3510_V_MAX, 12);
+            motor_ptr->return_tor   = uint_to_float(t_int, DM3510_T_MIN, DM3510_T_MAX, 12);
+            motor_ptr->Tmos         = (float)(rx_DM_data[6]);
+            motor_ptr->Tcoil        = (float)(rx_DM_data[7]);
+
+            // 此时，motor_ptr->target_angle 等其他成员完全不会被改变
+
+            break;
+        }
+
+
         case XIAOMI:
         {
             //未验证
