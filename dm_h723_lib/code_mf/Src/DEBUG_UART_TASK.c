@@ -15,7 +15,8 @@ void DEBUG_UART_TASK()
 {
     while (1)
     {
-        usart1_printf("%f,%f \r\n", LZEL05_05.return_speed,LZEL05_05.return_angle);
+        usart1_printf("%d,%d,%d,%d,%d,%d \r\n", rcData.rc.ch[0],rcData.rc.ch[1],rcData.rc.ch[2],rcData.rc.ch[3],rcData.rc.ch[4],rcData.rc.ch[5]);
+        // usart1_printf("%d,%d,%d,%d,%d,%d \r\n", sbus_remoter.rc.ch[0],sbus_remoter.rc.ch[1],sbus_remoter.rc.ch[2],sbus_remoter.rc.ch[3],sbus_remoter.rc.ch[4],sbus_remoter.rc.ch[5]);
         // usart1_printf("hello world \r\n");
         osDelay(1);
     }

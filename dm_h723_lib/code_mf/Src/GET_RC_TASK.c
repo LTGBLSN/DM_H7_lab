@@ -40,6 +40,7 @@ void GET_RC_TASK()
             rcData.rc.ch[4] = ((float )sbus_remoter.rc.ch[6] - SBUS_CHANNEL_MID) / SBUS_CHANNEL_HALF_RANGE * DBUS_CHANNEL_HALF_RANGE;
             rcData.rc.ch[5] = ((float )sbus_remoter.rc.ch[7] - SBUS_CHANNEL_MID) / SBUS_CHANNEL_HALF_RANGE * DBUS_CHANNEL_HALF_RANGE;
 
+#if SBUS_RC_TYPE == FLY_SKY
             if(sbus_remoter.rc.ch[9] == SBUS_CHANNEL_MAX)
             {
                 rcData.rc.s[0] = 2;
@@ -107,6 +108,80 @@ void GET_RC_TASK()
             {
                 rcData.rc.s[3] = 0 ;
             }
+#endif
+
+#if SBUS_RC_TYPE == POKET
+            if(sbus_remoter.rc.ch[9] == SBUS_SWITCH_MAX)
+            {
+                rcData.rc.s[0] = 2;
+            }
+            else if(sbus_remoter.rc.ch[9] == SBUS_SWITCH_MID)
+            {
+                rcData.rc.s[0] = 3;
+            }
+            else if(sbus_remoter.rc.ch[9] == SBUS_SWITCH_MIN)
+            {
+                rcData.rc.s[0] = 1;
+            }
+            else
+            {
+                rcData.rc.s[0] = 0 ;
+            }
+
+            if(sbus_remoter.rc.ch[4] == SBUS_SWITCH_MAX)
+            {
+                rcData.rc.s[1] = 2;
+            }
+            else if(sbus_remoter.rc.ch[4] == SBUS_SWITCH_MID)
+            {
+                rcData.rc.s[1] = 3;
+            }
+            else if(sbus_remoter.rc.ch[4] == SBUS_SWITCH_MIN)
+            {
+                rcData.rc.s[1] = 1;
+            }
+            else
+            {
+                rcData.rc.s[1] = 0 ;
+            }
+
+            if(sbus_remoter.rc.ch[5] == SBUS_SWITCH_MAX)
+            {
+                rcData.rc.s[2] = 2;
+            }
+            else if(sbus_remoter.rc.ch[5] == SBUS_SWITCH_MID)
+            {
+                rcData.rc.s[2] = 3;
+            }
+            else if(sbus_remoter.rc.ch[5] == SBUS_SWITCH_MIN)
+            {
+                rcData.rc.s[2] = 1;
+            }
+            else
+            {
+                rcData.rc.s[2] = 0 ;
+            }
+
+            if(sbus_remoter.rc.ch[8] == SBUS_SWITCH_MAX)
+            {
+                rcData.rc.s[3] = 2;
+            }
+            else if(sbus_remoter.rc.ch[8] == SBUS_SWITCH_MID)
+            {
+                rcData.rc.s[3] = 3;
+            }
+            else if(sbus_remoter.rc.ch[8] == SBUS_SWITCH_MIN)
+            {
+                rcData.rc.s[3] = 1;
+            }
+            else
+            {
+                rcData.rc.s[3] = 0 ;
+            }
+#endif
+
+
+
 
 
 

@@ -14,7 +14,7 @@
 #define POKET 1
 
 #define REMOTE_TYPE SBUS//Ò£¿ØÆ÷Ð­ÒéÇÐ»»£¬DBUS»òSBUS
-#define SBUS_RC_TYPE FLY_SKY //sbusÒ£¿ØÆ÷Æ·ÅÆÇÐ»»
+#define SBUS_RC_TYPE POKET //sbusÒ£¿ØÆ÷Æ·ÅÆÇÐ»»
 
 
 #if SBUS_RC_TYPE == FLY_SKY
@@ -28,6 +28,10 @@
 #define SBUS_CHANNEL_MIN 174.0f
 #define SBUS_CHANNEL_MAX 1811.0f
 #define SBUS_CHANNEL_MID 993.0f
+
+#define SBUS_SWITCH_MAX 1792.0f
+#define SBUS_SWITCH_MID 997.0f
+#define SBUS_SWITCH_MIN 191.0f
 #endif
 
 
